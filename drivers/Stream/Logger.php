@@ -38,6 +38,6 @@ final class Logger extends \Lucinda\Logging\Logger
      */
     protected function log(string|\Throwable $info, int $level): void
     {
-        file_put_contents($this->stream, $this->formatter->format($info, $level)."\n");
+        @file_put_contents($this->stream, $this->formatter->format($info, $level)."\n");
     }
 }

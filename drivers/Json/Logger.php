@@ -38,7 +38,7 @@ final class Logger extends \Lucinda\Logging\Logger
     protected function log(string|\Throwable $info, int $level): void
     {
         $fileName = $this->filePath.($this->rotationPattern ? "__".date($this->rotationPattern) : "").".".self::EXTENSION;
-        file_put_contents($fileName, json_encode($this->getPayload($info, $level), JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND | LOCK_EX);
+        @file_put_contents($fileName, json_encode($this->getPayload($info, $level), JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND | LOCK_EX);
     }
 
     /**

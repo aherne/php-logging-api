@@ -32,8 +32,16 @@ final class Logger extends \Lucinda\Logging\Logger
      */
     protected function log(string|\Throwable $info, int $level): void
     {
-        openlog($this->applicationName, LOG_NDELAY, LOG_USER);
-        syslog($level, $this->formatter->format($info, $level));
-        closelog();
+        $message = $this->formatter->format($info, $level);
+
+        if (!@openlog($this->applicationName, LOG_NDELAY, LOG_USER)) {
+            return;
+        }
+
+        try {
+            @syslog($level, $message);
+        } finally {
+            @closelog();
+        }
     }
 }

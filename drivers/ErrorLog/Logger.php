@@ -29,6 +29,6 @@ final class Logger extends \Lucinda\Logging\Logger
      */
     protected function log(string|\Throwable $info, int $level): void
     {
-        error_log($this->formatter->format($info, $level));
+        @error_log($this->formatter->format($info, $level));
     }
 }
