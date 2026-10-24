@@ -17,15 +17,14 @@ final class Wrapper
      *
      * @param  \SimpleXMLElement  $xml                    XML containing logger settings.
      * @param  RequestInformation $requestInformation
-     * @param  string             $developmentEnvironment Development environment server is running into (eg: local, dev, live)
      * @throws ConfigurationException If pointed file doesn't exist or is invalid
      */
-    public function __construct(\SimpleXMLElement $xml, RequestInformation $requestInformation, string $developmentEnvironment)
+    public function __construct(\SimpleXMLElement $xml, RequestInformation $requestInformation)
     {
         if (empty($xml->loggers)) {
             return;
         }
-        $this->setLoggers($xml->loggers->{$developmentEnvironment}, $requestInformation);
+        $this->setLoggers($xml->loggers, $requestInformation);
     }
 
     /**
