@@ -9,6 +9,31 @@ use Lucinda\UnitTest\Validator\Files;
 
 class LoggerTest
 {
+    /** Rejects malformed JSON and missing destinations with owned failures. */
+    public function failures(): array
+    {
+        $results = [];
+        $logger = new Logger(
+            sys_get_temp_dir() . '/lucinda-missing-' . uniqid() . '/log',
+            new RequestInformation()
+        );
+        try {
+            $logger->info('write failure');
+            $results[] = new \Lucinda\UnitTest\Result(false);
+        } catch (\Lucinda\Logging\WriteException $error) {
+            $results[] = new \Lucinda\UnitTest\Result(true);
+        }
+        try {
+            $logger->info("\xB1");
+            $results[] = new \Lucinda\UnitTest\Result(false);
+        } catch (\Lucinda\Logging\WriteException $error) {
+            $results[] = new \Lucinda\UnitTest\Result(
+                $error->getPrevious() instanceof \JsonException
+            );
+        }
+        return $results;
+    }
+
     public function writes()
     {
         $filePath = sys_get_temp_dir()."/lucinda_json_logger_test";

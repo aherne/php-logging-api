@@ -3,6 +3,7 @@
 namespace Lucinda\Logging\Driver\SysLog;
 
 use Lucinda\Logging\LogFormatter;
+use Lucinda\Logging\WriteException;
 
 /**
  * Logs messages/errors into syslog service.
@@ -15,8 +16,10 @@ final class Logger extends \Lucinda\Logging\Logger
     /**
      * Creates a logger instance.
      *
-     * @param string       $applicationName Name of your application to appear in log lines.
-     * @param LogFormatter $formatter       Class responsible in creating and formatting logging message.
+     * @param string       $applicationName Name of your application to appear
+     * in log lines.
+     * @param LogFormatter $formatter       Class responsible in creating and
+     * formatting logging message.
      */
     public function __construct(string $applicationName, LogFormatter $formatter)
     {
@@ -28,18 +31,21 @@ final class Logger extends \Lucinda\Logging\Logger
      * Performs the act of logging.
      *
      * @param string|\Throwable $info  Information that needs being logged
-     * @param integer           $level Log level (see: https://tools.ietf.org/html/rfc5424)
+     * @param integer           $level Log level (see:
+     * https://tools.ietf.org/html/rfc5424)
      */
     protected function log(string|\Throwable $info, int $level): void
     {
         $message = $this->formatter->format($info, $level);
 
         if (!@openlog($this->applicationName, LOG_NDELAY, LOG_USER)) {
-            return;
+            throw new WriteException('Cannot open system log');
         }
 
         try {
-            @syslog($level, $message);
+            if (!@syslog($level, $message)) {
+                throw new WriteException('Cannot write system log');
+            }
         } finally {
             @closelog();
         }

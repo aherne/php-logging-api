@@ -3,6 +3,7 @@
 namespace Lucinda\Logging\Driver\Json;
 
 use Lucinda\Logging\RequestInformation;
+use Lucinda\Logging\WriteException;
 
 /**
  * Logs messages/errors as newline-delimited JSON objects.
@@ -18,9 +19,12 @@ final class Logger extends \Lucinda\Logging\Logger
     /**
      * Creates logger instance.
      *
-     * @param string             $filePath           Log file (without extension) and its absolute path.
-     * @param RequestInformation $requestInformation Request information to add to each log line.
-     * @param string             $rotationPattern    PHP date function format by which logs will rotate.
+     * @param string             $filePath           Log file (without
+     * extension) and its absolute path.
+     * @param RequestInformation $requestInformation Request information to add
+     * to each log line.
+     * @param string             $rotationPattern    PHP date function format by
+     * which logs will rotate.
      */
     public function __construct(string $filePath, RequestInformation $requestInformation, string $rotationPattern="")
     {
@@ -33,19 +37,31 @@ final class Logger extends \Lucinda\Logging\Logger
      * Performs the act of logging.
      *
      * @param string|\Throwable $info  Information that needs being logged
-     * @param integer           $level Log level (see: https://tools.ietf.org/html/rfc5424)
+     * @param integer           $level Log level (see:
+     * https://tools.ietf.org/html/rfc5424)
      */
     protected function log(string|\Throwable $info, int $level): void
     {
         $fileName = $this->filePath.($this->rotationPattern ? "__".date($this->rotationPattern) : "").".".self::EXTENSION;
-        @file_put_contents($fileName, json_encode($this->getPayload($info, $level), JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND | LOCK_EX);
+        $payload = $this->getPayload($info, $level);
+        try {
+            $line = json_encode($payload,
+                JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+        } catch (\JsonException $error) {
+            throw new WriteException('Cannot encode JSON log', 0, $error);
+        }
+        if (@file_put_contents($fileName, $line, FILE_APPEND | LOCK_EX)
+            !== strlen($line)) {
+            throw new WriteException('Cannot write JSON log: ' . $fileName);
+        }
     }
 
     /**
      * Gets payload to be encoded as JSON.
      *
      * @param  string|\Throwable $info  Information that needs being logged
-     * @param  integer           $level Log level (see: https://tools.ietf.org/html/rfc5424)
+     * @param  integer           $level Log level (see:
+     * https://tools.ietf.org/html/rfc5424)
      * @return array<string,mixed>
      */
     private function getPayload(string|\Throwable $info, int $level): array

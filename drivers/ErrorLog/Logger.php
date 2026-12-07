@@ -3,6 +3,7 @@
 namespace Lucinda\Logging\Driver\ErrorLog;
 
 use Lucinda\Logging\LogFormatter;
+use Lucinda\Logging\WriteException;
 
 /**
  * Logs messages/errors through PHP's native error_log facility.
@@ -14,7 +15,8 @@ final class Logger extends \Lucinda\Logging\Logger
     /**
      * Creates logger instance.
      *
-     * @param LogFormatter $formatter Class responsible in creating and formatting logging message.
+     * @param LogFormatter $formatter Class responsible in creating and
+     * formatting logging message.
      */
     public function __construct(LogFormatter $formatter)
     {
@@ -25,10 +27,13 @@ final class Logger extends \Lucinda\Logging\Logger
      * Performs the act of logging.
      *
      * @param string|\Throwable $info  Information that needs being logged
-     * @param integer           $level Log level (see: https://tools.ietf.org/html/rfc5424)
+     * @param integer           $level Log level (see:
+     * https://tools.ietf.org/html/rfc5424)
      */
     protected function log(string|\Throwable $info, int $level): void
     {
-        @error_log($this->formatter->format($info, $level));
+        if (!@error_log($this->formatter->format($info, $level))) {
+            throw new WriteException('Cannot write PHP error log');
+        }
     }
 }
