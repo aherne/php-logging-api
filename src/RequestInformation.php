@@ -7,14 +7,23 @@ namespace Lucinda\Logging;
  */
 final class RequestInformation
 {
+    /**
+     * Request URI captured for subsequent log entries
+     */
     private ?string $uri = null;
+    /**
+     * Client address captured for subsequent log entries
+     */
     private ?string $ipAddress = null;
+    /**
+     * User-agent identifier captured for subsequent log entries
+     */
     private ?string $userAgent = null;
 
     /**
      * Sets relative URI (page) requested by client
      *
-     * @param string $uri
+     * @param string $uri Application-relative URI associated with the request
      */
     public function setUri(string $uri): void
     {
@@ -24,7 +33,8 @@ final class RequestInformation
     /**
      * Sets ip address used by client
      *
-     * @param string $ipAddress
+     * @param string $ipAddress Client address associated with the request or
+     * log entry
      */
     public function setIpAddress(string $ipAddress): void
     {
@@ -34,7 +44,7 @@ final class RequestInformation
     /**
      * Sets client's user agent
      *
-     * @param string $userAgent
+     * @param string $userAgent User-agent identifier reported by the client
      */
     public function setUserAgent(string $userAgent): void
     {
@@ -44,7 +54,7 @@ final class RequestInformation
     /**
      * Gets relative URI (page) requested by client
      *
-     * @return ?string
+     * @return ?string Request URI captured for subsequent log entries
      */
     public function getUri(): ?string
     {
@@ -54,7 +64,7 @@ final class RequestInformation
     /**
      * Gets ip address used by client
      *
-     * @return ?string
+     * @return ?string Client address captured for subsequent log entries
      */
     public function getIpAddress(): ?string
     {
@@ -64,7 +74,7 @@ final class RequestInformation
     /**
      * Gets client's user agent
      *
-     * @return ?string
+     * @return ?string User-agent identifier captured for subsequent log entries
      */
     public function getUserAgent(): ?string
     {

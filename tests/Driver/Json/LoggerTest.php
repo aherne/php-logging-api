@@ -9,7 +9,6 @@ use Lucinda\UnitTest\Validator\Files;
 
 class LoggerTest
 {
-    /** Rejects malformed JSON and missing destinations with owned failures. */
     public function failures(): array
     {
         $results = [];
@@ -20,13 +19,13 @@ class LoggerTest
         try {
             $logger->info('write failure');
             $results[] = new \Lucinda\UnitTest\Result(false);
-        } catch (\Lucinda\Logging\WriteException $error) {
+        } catch (\Lucinda\Logging\Exceptions\WriteException $error) {
             $results[] = new \Lucinda\UnitTest\Result(true);
         }
         try {
             $logger->info("\xB1");
             $results[] = new \Lucinda\UnitTest\Result(false);
-        } catch (\Lucinda\Logging\WriteException $error) {
+        } catch (\Lucinda\Logging\Exceptions\WriteException $error) {
             $results[] = new \Lucinda\UnitTest\Result(
                 $error->getPrevious() instanceof \JsonException
             );
@@ -36,8 +35,8 @@ class LoggerTest
 
     public function writes()
     {
-        $filePath = sys_get_temp_dir()."/lucinda_json_logger_test";
-        $fileName = $filePath."__".date("Y-m-d").".json";
+        $filePath = sys_get_temp_dir() . "/lucinda_json_logger_test";
+        $fileName = $filePath . "__" . date("Y-m-d") . ".json";
         if (file_exists($fileName)) {
             unlink($fileName);
         }
@@ -51,11 +50,19 @@ class LoggerTest
 
         return [
             (new Files($fileName))->assertExists("creates json log file"),
-            (new Arrays($payload))->assertContainsKey("timestamp", "writes timestamp"),
+            (new Arrays(
+                $payload
+            ))->assertContainsKey("timestamp", "writes timestamp"),
             (new Arrays($payload))->assertContainsKey("level", "writes level"),
-            (new Arrays($payload))->assertContainsKey("message", "writes message"),
-            (new Arrays($payload))->assertContainsValue("json-message", "writes message value"),
-            (new Arrays($payload))->assertContainsValue("/json", "writes request uri")
+            (new Arrays(
+                $payload
+            ))->assertContainsKey("message", "writes message"),
+            (new Arrays(
+                $payload
+            ))->assertContainsValue("json-message", "writes message value"),
+            (new Arrays(
+                $payload
+            ))->assertContainsValue("/json", "writes request uri")
         ];
     }
 }

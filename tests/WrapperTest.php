@@ -12,10 +12,13 @@ class WrapperTest
     public function getLogger()
     {
         $xml = simplexml_load_string(
-            '<xml><loggers><logger class="Lucinda\Logging\Driver\Null\Wrapper"/></loggers></xml>'
+            '<xml><loggers><logger class="Lucinda\Logging\Drive' .
+                'r\Null\Wrapper"/></loggers></xml>'
         );
         $wrapper = new Wrapper($xml, new RequestInformation());
 
-        return (new Objects($wrapper->getLogger()))->assertInstanceOf(MultiLogger::class);
+        return (new Objects(
+            $wrapper->getLogger()
+        ))->assertInstanceOf(MultiLogger::class);
     }
 }

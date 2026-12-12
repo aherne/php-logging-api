@@ -14,6 +14,8 @@ class WrapperTest
         $xml = simplexml_load_string('<logger format="%v %m"/>');
         $wrapper = new Wrapper($xml, new RequestInformation());
 
-        return (new Objects($wrapper->getLogger()))->assertInstanceOf(Logger::class);
+        return (new Objects(
+            $wrapper->getLogger()
+        ))->assertInstanceOf(Logger::class);
     }
 }

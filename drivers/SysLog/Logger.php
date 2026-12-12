@@ -3,14 +3,20 @@
 namespace Lucinda\Logging\Driver\SysLog;
 
 use Lucinda\Logging\LogFormatter;
-use Lucinda\Logging\WriteException;
+use Lucinda\Logging\Exceptions\WriteException;
 
 /**
  * Logs messages/errors into syslog service.
  */
 final class Logger extends \Lucinda\Logging\Logger
 {
+    /**
+     * Application identifier included in provider or system-log requests
+     */
     private string $applicationName;
+    /**
+     * Formatter converting messages and failures into log-entry text
+     */
     private LogFormatter $formatter;
 
     /**
@@ -21,8 +27,10 @@ final class Logger extends \Lucinda\Logging\Logger
      * @param LogFormatter $formatter       Class responsible in creating and
      * formatting logging message.
      */
-    public function __construct(string $applicationName, LogFormatter $formatter)
-    {
+    public function __construct(
+        string $applicationName,
+        LogFormatter $formatter
+    ) {
         $this->applicationName = $applicationName;
         $this->formatter = $formatter;
     }
@@ -30,9 +38,11 @@ final class Logger extends \Lucinda\Logging\Logger
     /**
      * Performs the act of logging.
      *
-     * @param string|\Throwable $info  Information that needs being logged
-     * @param integer           $level Log level (see:
+     * @param string|\Throwable $info Information that needs being logged
+     * @param integer $level Log level (see:
      * https://tools.ietf.org/html/rfc5424)
+     * @throws WriteException If log cannot complete with the supplied
+     * dependencies
      */
     protected function log(string|\Throwable $info, int $level): void
     {

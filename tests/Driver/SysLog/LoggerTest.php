@@ -11,7 +11,10 @@ class LoggerTest
 {
     public function create()
     {
-        $logger = new Logger("unittest", new LogFormatter("%v %m", new RequestInformation()));
+        $logger = new Logger(
+            "unittest",
+            new LogFormatter("%v %m", new RequestInformation())
+        );
 
         return (new Objects($logger))->assertInstanceOf(Logger::class);
     }

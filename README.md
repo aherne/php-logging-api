@@ -1,13 +1,21 @@
-# Logging API
+# Lucinda Logging
 
-Small logging package for PHP applications that want a simple XML-configured logger facade with pluggable drivers.
+Lucinda Logging builds a shared logger interface from XML-selected drivers. A
+`MultiLogger` forwards each call to the configured outputs.
 
-The package gives you:
+Its goals are to:
 
-- one common `Lucinda\Logging\Logger` API
-- XML wiring for one or more loggers per environment
-- a `MultiLogger` that forwards each log call to all configured drivers
-- built-in drivers for files, JSON files, PHP error log, stdout/stderr, syslog, and no-op logging
+- keep log destinations separate from application logging calls;
+- attach request metadata to formatted text or structured records;
+- support files, JSON, PHP error log, streams, syslog and null output.
+
+## Basic input and output
+
+![Configured logging.](docs/diagrams/readme-flow.svg)
+
+Supply a complete XML document and RequestInformation to Wrapper. getLogger()
+returns a MultiLogger implementing Logger; calls are forwarded to its configured
+drivers.
 
 ## Supported Drivers
 
@@ -33,7 +41,8 @@ Requirements:
 
 ## Runtime Flow
 
-Create a `RequestInformation` object, load XML, build the wrapper, then keep and reuse the returned logger:
+Create a `RequestInformation` object, load XML, build the wrapper, then keep and
+reuse the returned logger:
 
 ```php
 require __DIR__."/vendor/autoload.php";
@@ -44,7 +53,7 @@ $requestInformation->setIpAddress($_SERVER["REMOTE_ADDR"] ?? "");
 $requestInformation->setUserAgent($_SERVER["HTTP_USER_AGENT"] ?? "");
 
 $xml = simplexml_load_file("configuration.xml");
-$wrapper = new Lucinda\Logging\Wrapper($xml, $requestInformation, "local");
+$wrapper = new Lucinda\Logging\Wrapper($xml, $requestInformation);
 $logger = $wrapper->getLogger();
 
 $logger->info("application started");
@@ -63,40 +72,38 @@ The logger exposes RFC5424/syslog-style levels:
 | `debug` | `string $message` | `LOG_DEBUG` |
 | `info` | `string $message` | `LOG_INFO` |
 
-Severe methods receive `Throwable` instances. Message-oriented methods receive strings.
+Severe methods receive `Throwable` instances. Message-oriented methods receive
+strings.
 
 ## Configuration
 
-Configuration lives under a root containing `loggers`, then one child tag per environment:
+Pass a complete document containing `loggers/logger` directly:
 
 ```xml
-<xml>
+<application>
     <loggers>
-        <local>
-            <logger class="Lucinda\Logging\Driver\File\Wrapper"
-                    path="/var/log/my-app/messages"
-                    format="%d %v %e %f %l %m %u %i %a"
-                    rotation="Y-m-d"/>
-        </local>
-        <live>
-            <logger class="Lucinda\Logging\Driver\Stream\Wrapper"
-                    stream="php://stdout"
-                    format="%d %v %m"/>
-            <logger class="Lucinda\Logging\Driver\Json\Wrapper"
-                    path="/var/log/my-app/events"
-                    rotation="Y-m-d"/>
-        </live>
+        <logger
+            class="Lucinda\Logging\Driver\Stream\Wrapper"
+            stream="php://stdout"
+            format="%d %v %m"
+        />
+        <logger
+            class="Lucinda\Logging\Driver\Json\Wrapper"
+            path="/var/log/my-app/events"
+            rotation="Y-m-d"
+        />
     </loggers>
-</xml>
+</application>
 ```
 
-`Wrapper` reads only the requested environment:
+`Wrapper` takes only the document and `RequestInformation`. The application
+selects its environment-specific document before construction. A missing
+`loggers` section creates an empty multi-logger; it does not select a default
+environment.
 
-```php
-$wrapper = new Lucinda\Logging\Wrapper($xml, $requestInformation, "live");
-```
-
-Each `logger` tag must provide a `class` attribute containing an `AbstractLoggerWrapper` implementation. Driver-specific attributes are documented below.
+Each `logger` tag must provide a `class` attribute containing an
+`AbstractLoggerWrapper` implementation. Driver-specific attributes are
+documented below.
 
 ## Built-In Drivers
 
@@ -117,7 +124,8 @@ Attributes:
 - `format`: required; text format pattern
 - `rotation`: optional; PHP `date()` pattern appended as `__{date}`
 
-Output file names end in `.log`. With `path="/var/log/app"` and `rotation="Y-m-d"`, the output is `/var/log/app__2026-06-05.log`.
+Output file names end in `.log`. With `path="/var/log/app"` and
+`rotation="Y-m-d"`, the output is `/var/log/app__2026-06-05.log`.
 
 ### Json
 
@@ -134,7 +142,10 @@ Attributes:
 - `path`: required; file path without extension
 - `rotation`: optional; PHP `date()` pattern appended as `__{date}`
 
-Output file names end in `.json`. Each line contains `timestamp`, `level`, and `message`. Exception logs also include an `exception` object with `class`, `file`, `line`, and `trace`. Available request metadata is added as `uri`, `ip_address`, and `user_agent`.
+Output file names end in `.json`. Each line contains `timestamp`, `level`, and
+`message`. Exception logs also include an `exception` object with `class`,
+`file`, `line`, and `trace`. Available request metadata is added as `uri`,
+`ip_address`, and `user_agent`.
 
 ### ErrorLog
 
@@ -151,7 +162,8 @@ Attributes:
 
 ### Stream
 
-Writes formatted text lines to process streams. This driver intentionally accepts only `php://stdout` and `php://stderr`.
+Writes formatted text lines to process streams. This driver intentionally
+accepts only `php://stdout` and `php://stderr`.
 
 ```xml
 <logger class="Lucinda\Logging\Driver\Stream\Wrapper"
@@ -164,7 +176,8 @@ Attributes:
 - `stream`: required; either `php://stdout` or `php://stderr`
 - `format`: required; text format pattern
 
-This is the best fit for containerized applications where the platform collects stdout/stderr.
+This is the best fit for containerized applications where the platform collects
+stdout/stderr.
 
 ### SysLog
 
@@ -189,11 +202,13 @@ Discards all log calls.
 <logger class="Lucinda\Logging\Driver\Null\Wrapper"/>
 ```
 
-This is useful for disabled logging or tests that need a real logger object without output.
+This is useful for disabled logging or tests that need a real logger object
+without output.
 
 ## Text Formatting
 
-Text-based drivers use `Lucinda\Logging\LogFormatter`. The `format` attribute can contain:
+Text-based drivers use `Lucinda\Logging\LogFormatter`. The `format` attribute
+can contain:
 
 | Placeholder | Value |
 | --- | --- |
@@ -226,7 +241,8 @@ $requestInformation->setIpAddress("127.0.0.1");
 $requestInformation->setUserAgent("Mozilla/5.0");
 ```
 
-Unset fields remain `null` and are skipped by JSON output. In text formats, placeholders are replaced only when matching metadata exists.
+Unset fields remain `null` and are skipped by JSON output. In text formats,
+placeholders are replaced only when matching metadata exists.
 
 ## Custom Drivers
 
@@ -271,6 +287,12 @@ Configuration:
 <logger class="App\Logging\DatabaseLoggerWrapper"/>
 ```
 
+## Exceptions
+
+Package failures use `Lucinda\Logging\Exceptions\ConfigurationException` for
+invalid settings and `Lucinda\Logging\Exceptions\WriteException` when an output
+cannot be written. Wrapped causes remain available through `getPrevious()`.
+
 ## Testing
 
 This repository uses `lucinda/unit-testing`.
@@ -279,4 +301,12 @@ This repository uses `lucinda/unit-testing`.
 php test.php
 ```
 
-Tests for `src/` live in `tests/`. Tests for built-in drivers live in `tests_drivers/`.
+Tests for `src/` live in `tests/`. Tests for built-in drivers live in
+`tests/Driver/`.
+
+## Test layout
+
+`tests/` mirrors `src/` and contains test classes without docblocks. Documented
+helpers and shared bases live in `tests_support/`. Static fixtures and runner
+configuration live in `tests_config/`. Except for `test.php`, keep test assets
+and generated output in these three folders.

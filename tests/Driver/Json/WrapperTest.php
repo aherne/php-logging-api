@@ -11,9 +11,14 @@ class WrapperTest
 {
     public function getLogger()
     {
-        $xml = simplexml_load_string('<logger path="'.sys_get_temp_dir().'/lucinda_json_wrapper_test"/>');
+        $xml = simplexml_load_string(
+            '<logger path="' . sys_get_temp_dir() . '/lucinda_json_wrapper_t' .
+                'est"/>'
+        );
         $wrapper = new Wrapper($xml, new RequestInformation());
 
-        return (new Objects($wrapper->getLogger()))->assertInstanceOf(Logger::class);
+        return (new Objects(
+            $wrapper->getLogger()
+        ))->assertInstanceOf(Logger::class);
     }
 }

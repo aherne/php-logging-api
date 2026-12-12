@@ -3,28 +3,34 @@
 namespace Lucinda\Logging;
 
 /**
- * Formats log message for text-based loggers (eg: syslog or file) based on a combination of following placeholders:
- * - %d: timestamp message has occurred
- * - %v: syslog priority level
- * - %e: thrown exception class
- * - %f: thrown exception file
- * - %l: thrown exception line
- * - %m: thrown exception message
- * - %u: uri in which message has occurred
+ * Formats log message for text-based loggers (eg: syslog or file) based on a
+ * combination of following placeholders: - %d: timestamp message has occurred -
+ * %v: syslog priority level - %e: thrown exception class - %f: thrown exception
+ * file - %l: thrown exception line - %m: thrown exception message - %u: uri in
+ * which message has occurred
  */
 final class LogFormatter
 {
+    /**
+     * Placeholder pattern used to format each log entry
+     */
     private string $pattern;
+    /**
+     * Request metadata included in generated log entries
+     */
     private RequestInformation $requestInformation;
 
     /**
      * Creates instance and saves message pattern.
      *
-     * @param string             $pattern            Log message pattern (eg: %d %u %f %l %m)
-     * @param RequestInformation $requestInformation
+     * @param string $pattern Log message pattern (eg: %d %u %f %l %m)
+     * @param RequestInformation $requestInformation Request metadata included
+     * in generated log entries
      */
-    public function __construct(string $pattern, RequestInformation $requestInformation)
-    {
+    public function __construct(
+        string $pattern,
+        RequestInformation $requestInformation
+    ) {
         $this->pattern = $pattern;
         $this->requestInformation = $requestInformation;
     }
@@ -32,8 +38,9 @@ final class LogFormatter
     /**
      * Builds log message based on global pattern and info to be logged.
      *
-     * @param  string|\Throwable $info  Information that needs being logged
-     * @param  integer           $level Log level (see: https://tools.ietf.org/html/rfc5424)
+     * @param string|\Throwable $info Information that needs being logged
+     * @param integer $level Log level (see:
+     * https://tools.ietf.org/html/rfc5424)
      * @return string Compiled log message ready to be saved.
      */
     public function format(string|\Throwable $info, int $level): string
@@ -50,7 +57,7 @@ final class LogFormatter
             $message = str_replace("%m", $info, $message);
             $trace = debug_backtrace();
             foreach ($trace as $line) {
-                if (($line["class"] ?? "")=="Lucinda\Logging\Logger") {
+                if (($line["class"] ?? "") == "Lucinda\Logging\Logger") {
                     $message = str_replace("%f", $line["file"], $message);
                     $message = str_replace("%l", $line["line"], $message);
                     break;

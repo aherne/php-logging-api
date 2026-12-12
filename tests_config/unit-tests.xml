@@ -4,7 +4,7 @@
   <unit_tests>
     <unit_test>
       <sources path="drivers" namespace="Lucinda\Logging\Driver\"/>
-      <tests path="tests_drivers" namespace="Test\Lucinda\Logging\Driver\"/>
+      <tests path="tests/Driver" namespace="Test\Lucinda\Logging\Driver\"/>
     </unit_test>
     <unit_test>
       <sources path="src" namespace="Lucinda\Logging\"/>

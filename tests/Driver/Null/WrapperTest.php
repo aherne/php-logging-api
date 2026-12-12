@@ -11,8 +11,13 @@ class WrapperTest
 {
     public function getLogger()
     {
-        $wrapper = new Wrapper(simplexml_load_string('<logger/>'), new RequestInformation());
+        $wrapper = new Wrapper(
+            simplexml_load_string('<logger/>'),
+            new RequestInformation()
+        );
 
-        return (new Objects($wrapper->getLogger()))->assertInstanceOf(Logger::class);
+        return (new Objects(
+            $wrapper->getLogger()
+        ))->assertInstanceOf(Logger::class);
     }
 }

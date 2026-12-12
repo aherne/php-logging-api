@@ -1,6 +1,6 @@
 <?php
 
-namespace Lucinda\Logging;
+namespace Lucinda\Logging\Exceptions;
 
 /**
  * Exception thrown when XML is misconfigured

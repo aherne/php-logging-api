@@ -11,18 +11,27 @@ class LoggerTest
 {
     public function writes()
     {
-        $filePath = sys_get_temp_dir()."/lucinda_file_logger_test";
-        $fileName = $filePath."__".date("Y-m-d").".log";
+        $filePath = sys_get_temp_dir() . "/lucinda_file_logger_test";
+        $fileName = $filePath . "__" . date("Y-m-d") . ".log";
         if (file_exists($fileName)) {
             unlink($fileName);
         }
 
-        $logger = new Logger($filePath, new LogFormatter("%v %m", new RequestInformation()), "Y-m-d");
+        $logger = new Logger(
+            $filePath,
+            new LogFormatter("%v %m", new RequestInformation()),
+            "Y-m-d"
+        );
         $logger->info("file-message");
 
         return [
             (new Files($fileName))->assertExists("creates log file"),
-            (new Files($fileName))->assertContains(LOG_INFO." file-message", "writes formatted line")
+            (new Files(
+                $fileName
+            ))->assertContains(
+                LOG_INFO . " file-message",
+                "writes formatted line"
+            )
         ];
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Lucinda\Logging;
+namespace Lucinda\Logging\Exceptions;
 
 /**
  * Reports failure to write a framework-owned logging destination.

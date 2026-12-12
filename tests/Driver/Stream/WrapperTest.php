@@ -11,9 +11,13 @@ class WrapperTest
 {
     public function getLogger()
     {
-        $xml = simplexml_load_string('<logger stream="php://stdout" format="%v %m"/>');
+        $xml = simplexml_load_string(
+            '<logger stream="php://stdout" format="%v %m"/>'
+        );
         $wrapper = new Wrapper($xml, new RequestInformation());
 
-        return (new Objects($wrapper->getLogger()))->assertInstanceOf(Logger::class);
+        return (new Objects(
+            $wrapper->getLogger()
+        ))->assertInstanceOf(Logger::class);
     }
 }

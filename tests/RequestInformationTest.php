@@ -18,34 +18,46 @@ class RequestInformationTest
     public function setUri()
     {
         $this->requestInformation->setUri("test");
-        return (new Strings($this->requestInformation->getUri()))->assertEquals("test");
+        return (new Strings(
+            $this->requestInformation->getUri()
+        ))->assertEquals("test");
     }
 
     public function setIpAddress()
     {
         $this->requestInformation->setIpAddress("127.0.0.1");
-        return (new Strings($this->requestInformation->getIpAddress()))->assertEquals("127.0.0.1");
+        return (new Strings(
+            $this->requestInformation->getIpAddress()
+        ))->assertEquals("127.0.0.1");
     }
 
     public function setUserAgent()
     {
         $this->requestInformation->setUserAgent("chrome");
-        return (new Strings($this->requestInformation->getUserAgent()))->assertEquals("chrome");
+        return (new Strings(
+            $this->requestInformation->getUserAgent()
+        ))->assertEquals("chrome");
     }
 
     public function getUri()
     {
-        return (new Strings($this->requestInformation->getUri()))->assertEquals("test");
+        return (new Strings(
+            $this->requestInformation->getUri()
+        ))->assertEquals("test");
     }
 
     public function getIpAddress()
     {
-        return (new Strings($this->requestInformation->getIpAddress()))->assertEquals("127.0.0.1");
+        return (new Strings(
+            $this->requestInformation->getIpAddress()
+        ))->assertEquals("127.0.0.1");
     }
 
     public function getUserAgent()
     {
-        return (new Strings($this->requestInformation->getUserAgent()))->assertEquals("chrome");
+        return (new Strings(
+            $this->requestInformation->getUserAgent()
+        ))->assertEquals("chrome");
     }
 
     public function defaults()
@@ -53,9 +65,15 @@ class RequestInformationTest
         $requestInformation = new RequestInformation();
 
         return [
-            (new Booleans($requestInformation->getUri() === null))->assertTrue("uri defaults to null"),
-            (new Booleans($requestInformation->getIpAddress() === null))->assertTrue("ip address defaults to null"),
-            (new Booleans($requestInformation->getUserAgent() === null))->assertTrue("user agent defaults to null")
+            (new Booleans(
+                $requestInformation->getUri() === null
+            ))->assertTrue("uri defaults to null"),
+            (new Booleans(
+                $requestInformation->getIpAddress() === null
+            ))->assertTrue("ip address defaults to null"),
+            (new Booleans(
+                $requestInformation->getUserAgent() === null
+            ))->assertTrue("user agent defaults to null")
         ];
     }
 }
